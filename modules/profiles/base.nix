@@ -17,6 +17,7 @@
       sync-snap
       # nixmox
       tailscale
+      kmscon
     ];
 
     system.stateVersion = hostmeta.stateVersion;
