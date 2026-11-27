@@ -2,6 +2,11 @@
 tap = true
 tap_button_map = "left_right_middle"
 click_method = "clickfinger"
+disable_while_typing = true
+scroll_factor = 0.2
+
+[input.cursor]
+theme = "Adwaita"
 
 [layout]
 mode = "scrolling"

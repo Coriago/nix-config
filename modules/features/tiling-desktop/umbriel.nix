@@ -79,6 +79,8 @@ in {
         };
       };
     };
+    environment.systemPackages = [pkgs.adwaita-icon-theme];
+
     # allows for accessability acces in applications
     services.gnome.at-spi2-core.enable = true;
 
