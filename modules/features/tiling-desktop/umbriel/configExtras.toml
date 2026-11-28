@@ -26,6 +26,7 @@ confine_pointer = true
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+C" = "cheatsheet-toggle"
 "Mod+D" = "spawn dolphin"
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 
 # Audio and the active Noctalia media player
 "XF86AudioRaiseVolume" = "spawn noctalia msg volume-up"

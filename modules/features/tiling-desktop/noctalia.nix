@@ -59,8 +59,25 @@ in {
           hash = "sha256-zO5ggrxgCocLSfAHd8xDa4PVkIN/DElNCN2MLi6qrP8=";
         };
       };
-      # Dependencies of the chosen GTK/Umbriel template integrations.
-      runtimePkgs = [pkgs.systemd pkgs.bash pkgs.coreutils pkgs.gawk pkgs.glib pkgs.dconf];
+      runtimePkgs = with pkgs; [
+        # GTK/Umbriel template integrations.
+        systemd
+        bash
+        coreutils
+        gawk
+        glib
+        dconf
+        # Screen Toolkit recording (wl-screenrec is the sole backend).
+        hyprpicker
+        tesseract
+        imagemagick
+        wl-screenrec
+        slurp
+        ffmpeg
+        procps
+        pulseaudio
+        xdg-utils
+      ];
       suffixVar = [
         {
           name = "gtk-theme-data";

@@ -7,6 +7,7 @@ start = [
     "launcher",
     "bar",
     "bar_2",
+    "widget",
     "workspaces",
 ]
 
@@ -80,6 +81,7 @@ enabled = [
     "noctalia/bitwarden",
     "noctalia/umbriel-companion",
     "helios/corne-overlay",
+    "alexander/screen-toolkit",
 ]
 
 [shell]
@@ -135,3 +137,6 @@ type = "noctalia/umbriel-companion:bar"
 
 [widget.bar_2]
 type = "prponkshe/umbriel-displays:bar"
+
+[widget.widget]
+type = "alexander/screen-toolkit:widget"
