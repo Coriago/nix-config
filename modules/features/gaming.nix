@@ -11,6 +11,14 @@
       protontricks.enable = true;
     };
 
+    programs.moonlight-qt.enable = true;
+
+    services.sunshine = {
+      enable = true;
+      openFirewall = true;
+      capSysAdmin = true;
+    };
+
     hardware.xone.enable = true;
     hardware.xpad-noone.enable = false;
 
