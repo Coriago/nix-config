@@ -1,5 +1,5 @@
 {self, ...}: {
-  flake.modules.nixos.gaming = {pkgs, ...}: {
+  flake.modules.nixos.gaming = {config, pkgs, ...}: {
     environment.systemPackages = [self.packages.${pkgs.stdenv.hostPlatform.system}.fritchii];
 
     programs.steam = {
@@ -15,6 +15,9 @@
 
     services.sunshine = {
       enable = true;
+      package = pkgs.sunshine.override {
+        cudaSupport = builtins.elem "nvidia" config.services.xserver.videoDrivers;
+      };
       openFirewall = true;
       capSysAdmin = true;
     };
