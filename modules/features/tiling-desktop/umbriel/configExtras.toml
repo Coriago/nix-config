@@ -1,5 +1,5 @@
 [input.touchpad]
-tap = true
+tap = false
 tap_button_map = "left_right_middle"
 click_method = "clickfinger"
 disable_while_typing = true
