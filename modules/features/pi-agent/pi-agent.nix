@@ -49,6 +49,14 @@ in {
         runHook postInstall
       '';
     };
+    playwrightServer = inputs.wrapper-modules.lib.wrapPackage {
+      inherit pkgs;
+      package = pkgs.playwright-mcp;
+      exePath = "bin/playwright-mcp";
+      binName = "playwright-mcp";
+      flags."--extension" = true;
+      flags."--executable-path" = lib.getExe pkgs.brave;
+    };
     browserServer = inputs.wrapper-modules.lib.wrapPackage {
       inherit pkgs;
       package = plugins;
@@ -65,13 +73,15 @@ in {
       extensions = [
         "${plugins}/share/pi-plugins"
         ./config/context7.ts
+        ./config/playwright-extension.ts
       ];
+      env.PI_PLAYWRIGHT_MCP = lib.getExe' playwrightServer "playwright-mcp";
       chromeDevtools = {
         server = browserServer;
         settings = builtins.fromJSON (builtins.readFile ./config/chrome-devtools.json);
       };
       runtimePkgs = [pkgs.git pkgs.nodejs pkgs.ripgrep];
-      meta.description = "Pi with Chrome DevTools and Context7 MCP, web access, and user questions";
+      meta.description = "Pi with Chrome DevTools, Brave Playwright extension, Context7 MCP, web access, and user questions";
     };
     apps.mypi = {
       type = "app";

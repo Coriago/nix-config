@@ -25,6 +25,7 @@
         export HOME="$TMPDIR/home"
         mkdir -p "$HOME"
         ${pkgs.nodejs}/bin/node ${./context7-check.mjs} ${../config/context7.ts}
+        ${pkgs.nodejs}/bin/node ${./playwright-check.mjs} ${../config/playwright-extension.ts}
         python ${./check.py} ${lib.getExe testWrapper} ${./check.ts}
         python ${./browser-check.py} ${lib.getExe' standaloneBrowserCheck "chrome-devtools-mcp"}
         touch "$out"

@@ -77,6 +77,35 @@ feature values reapply at the next launch; choose a different sync trigger in
 changes to TypeScript, dependencies, or Nix configuration require a rebuild.
 This replaces the old `liveConfig.link` integration.
 
+## Brave / Playwright extension MCP
+
+`config/playwright-extension.ts` registers `playwright-extension` through Pi's
+native MCP API, following the Chrome DevTools integration. The server comes from
+`pkgs.playwright-mcp` (pinned by `flake.lock`), wrapped with `--extension` and the
+Nix-packaged Brave executable. No runtime `npx`, npm installation, browser download,
+or remote-debugging launch flags are needed. Chrome DevTools remains available
+as a separate headless browser; use Playwright for your personal Brave tabs.
+
+Install Microsoft's [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm)
+in Brave yourself. The runtime registration uses
+`${XDG_CONFIG_HOME:-$HOME/.config}/BraveSoftware/Brave-Browser` and lets Playwright
+find the profile with the extension. It explicitly disables nixpkgs' isolated
+browser default so it connects to the existing profile. Brave must be running
+in your graphical desktop session. The initial connection opens an approval
+page where you select tabs; no approval-bypass token is configured. Brave is
+Chromium-based but is not explicitly guaranteed by upstream's Chrome/Edge support;
+verify the approval flow after rebuilding.
+
+After rebuilding, restart Pi and inspect `playwright-extension` in `/mcp`.
+Ask Pi to list the browser tabs, then approve the extension's request in Brave.
+The separate MCP process is Nix-managed, not a separate browser or model.
+Page content can reach your selected model provider; supervise sensitive actions.
+
+A user/project `mcp.json` entry named `playwright-extension` overrides the bundled
+registration. Remove any earlier `npx @playwright/mcp` entry with
+`pi mcp remove playwright-extension` before restarting the rebuilt Pi. Shell-level
+`pi mcp list` does not load the bundled registration; inspect `/mcp` in a session.
+
 ## Context7 MCP
 
 `config/context7.ts` registers the official remote server at
@@ -114,8 +143,9 @@ nix build path:.#mypi path:.#checks.x86_64-linux.mypi path:.#checks.x86_64-linux
 
 The feature's `checks/` directory contains the Nix check definition, test-only
 wrapper variants, scripts, and extension probe. The offline check verifies
-Context7 registration with and without a runtime key;
-it disables the remote connection via a test-only `mcp.json` override. It also
+Context7 registration with and without a runtime key, plus Playwright registration
+with default and custom XDG paths and interactive approval. It disables the remote
+and personal-browser connections via test-only `mcp.json` overrides. It also
 verifies both plugins, Pi's native MCP connection, browser
 startup, JavaScript execution, snapshots, and screenshots. A local simulated
 OpenAI-compatible model emits a codemode call; the real Pi sandbox executes

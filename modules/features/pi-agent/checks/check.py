@@ -60,13 +60,16 @@ with tempfile.TemporaryDirectory() as tmp:
         PI_CODING_AGENT_DIR=f"{tmp}/.pi/agent",
         PI_OFFLINE="1",
     )
-    # Disable only the remote connection; extension registration is tested separately.
+    # Disable remote/personal-browser connections; registration is tested separately.
     agent_dir = os.path.join(tmp, ".pi", "agent")
     os.makedirs(agent_dir)
     with open(os.path.join(agent_dir, "mcp.json"), "w") as f:
-        json.dump({"mcpServers": {"context7": {
-            "url": "https://mcp.context7.com/mcp", "enabled": False,
-        }}}, f)
+        json.dump({"mcpServers": {
+            "context7": {
+                "url": "https://mcp.context7.com/mcp", "enabled": False,
+            },
+            "playwright-extension": {"enabled": False},
+        }}, f)
     server = ThreadingHTTPServer(("127.0.0.1", 0), ModelStub)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with open(os.path.join(agent_dir, "models.json"), "w") as f:
@@ -125,7 +128,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 print(errors, file=sys.stderr)
 
     unexpected_errors = [line for line in errors.splitlines()
-                         if not (line.startswith("sync-snap: pi:") and line.endswith("failed=0"))]
+                         if not (line.startswith("sync-snap: pi:")
+                                 and "failed=0" in line.replace(",", " ").split())]
     assert not unexpected_errors, errors
     response = next(event for event in events if event.get("id") == "check")
     assert response["success"], response
