@@ -35,7 +35,7 @@
       go
 
       # JS
-      nodejs-slim
+      nodejs
 
 
       # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
