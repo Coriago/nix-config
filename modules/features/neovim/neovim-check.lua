@@ -22,7 +22,7 @@ local function check()
   end
   for _, executable in ipairs {
     'nixd', 'lua-language-server', 'pyright-langserver', 'gopls', 'rust-analyzer',
-    'typescript-language-server', 'alejandra', 'stylua', 'ruff', 'gofmt', 'rustfmt',
+    'typescript-language-server', 'yaml-language-server', 'alejandra', 'stylua', 'ruff', 'gofmt', 'rustfmt',
     'prettierd', 'rg', 'fd', 'git',
   } do
     assert(vim.fn.executable(executable) == 1, executable .. ': missing executable')
@@ -35,6 +35,7 @@ local function check()
     { server = 'gopls', file = 'main.go', text = 'package main\nfunc main() {}', parser = 'go', marker = 'go.mod', config = 'module example.com/smoke\n\ngo 1.24' },
     { server = 'rust_analyzer', file = 'src/main.rs', text = 'fn main() {}', parser = 'rust', marker = 'Cargo.toml', config = '[package]\nname = "smoke"\nversion = "0.1.0"\nedition = "2021"' },
     { server = 'ts_ls', file = 'main.ts', text = 'const answer: number = 42;', parser = 'typescript', marker = 'tsconfig.json', config = '{}' },
+    { server = 'yamlls', file = 'config.yaml', text = 'answer: 42', parser = 'yaml' },
   }
 
   for _, fixture in ipairs(fixtures) do
@@ -118,7 +119,7 @@ local function check()
   local formatted = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n')
   assert(formatted:find('answer = 42;', 1, true), 'Alejandra did not format: ' .. formatted)
   assert(vim.v.errmsg == '', vim.v.errmsg)
-  print('myneovim: startup, completion, Telescope, six LSPs, parsers, and formatting passed')
+  print('myneovim: startup, completion, Telescope, seven LSPs, parsers, and formatting passed')
 end
 
 local ok, err = xpcall(check, debug.traceback)

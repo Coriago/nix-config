@@ -102,6 +102,7 @@ in {
                 gcc
                 nodejs
                 typescript-language-server
+                yaml-language-server
                 typescript
                 prettierd
               ]
