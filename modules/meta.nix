@@ -15,8 +15,8 @@
     localLLM = {
       host = meta.primaryHost;
       port = 11434;
-      # Q4 weights (~5.2 GB) leave room for KV cache and the desktop on 12 GiB.
-      model = "qwen3:8b-q4_K_M";
+      # Q4 weights and vision projector (~6.6 GB) leave headroom on the 12 GiB 3080 Ti.
+      model = "qwen3.5:9b-q4_K_M";
       contextLength = 32768;
       outputLength = 8192;
       baseURL = "http://${meta.localLLM.host.hostname}.${meta.tailscaleDomain}:${toString meta.localLLM.port}/v1";

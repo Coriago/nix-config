@@ -36,6 +36,11 @@
         default = {};
         description = "Pi settings.json preferences, merged over the saved baseline.";
       };
+      models = lib.mkOption {
+        type = json;
+        default = {};
+        description = "Pi models.json providers. Use environment references rather than literal credentials.";
+      };
       keybindings = lib.mkOption {
         type = lib.types.attrsOf (lib.types.either lib.types.str (lib.types.listOf lib.types.str));
         default = {};
@@ -73,6 +78,10 @@
           relPath = "settings.json";
           content = builtins.toJSON config.settings;
         };
+        piModels = lib.mkIf (config.models != {}) {
+          relPath = "models.json";
+          content = builtins.toJSON config.models;
+        };
         piKeybindings = {
           relPath = "keybindings.json";
           content = builtins.toJSON config.keybindings;
@@ -92,6 +101,8 @@
           esac
         '';
       };
+      # Provider configuration can contain credentials and machine-local endpoints.
+      snapshot.files.piModels.enable = lib.mkIf (config.models != {}) false;
       snapshot.files = {
         piSettings = {
           pruneKeyContains = [

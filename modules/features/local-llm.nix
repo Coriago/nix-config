@@ -1,4 +1,5 @@
-local: let
+{config, ...}: let
+  local = config;
   inherit (local.meta) localLLM;
 in {
   flake.modules.nixos.local-llm = {
@@ -7,7 +8,7 @@ in {
     pkgs,
     ...
   }: {
-    imports = [local.config.flake.modules.nixos.tailscale];
+    imports = [local.flake.modules.nixos.tailscale];
 
     assertions = [
       {
@@ -42,6 +43,24 @@ in {
       };
     };
 
-    networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [localLLM.port];
+    services.open-webui = {
+      enable = true;
+      host = "0.0.0.0";
+      port = 8080;
+      openFirewall = false;
+      environment = {
+        OLLAMA_BASE_URL = "http://127.0.0.1:${toString localLLM.port}";
+        DEFAULT_MODELS = localLLM.model;
+        ENABLE_PERSISTENT_CONFIG = "False";
+        WEBUI_AUTH = "True";
+        ENABLE_SIGNUP = "False";
+        ENABLE_INITIAL_ADMIN_SIGNUP = "True";
+      };
+    };
+
+    networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+      localLLM.port
+      config.services.open-webui.port
+    ];
   };
 }

@@ -70,6 +70,27 @@ in {
       inherit pkgs;
       agentDir = "\${HOME}/.pi/agent";
       snapshot.enable = true;
+      models.providers.ollama = {
+        baseUrl = local.meta.localLLM.baseURL;
+        api = "openai-completions";
+        apiKey = "ollama";
+        models = [
+          {
+            id = local.meta.localLLM.model;
+            name = "Qwen3.5 9B (heliosdesk)";
+            reasoning = true;
+            input = ["text" "image"];
+            contextWindow = local.meta.localLLM.contextLength;
+            maxTokens = local.meta.localLLM.outputLength;
+            cost = {
+              input = 0;
+              output = 0;
+              cacheRead = 0;
+              cacheWrite = 0;
+            };
+          }
+        ];
+      };
       extensions = [
         "${plugins}/share/pi-plugins"
         ./config/context7.ts
