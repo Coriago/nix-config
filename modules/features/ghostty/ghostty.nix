@@ -89,5 +89,12 @@
       enable = true;
       settings.default = ["com.mitchellh.ghostty.desktop"];
     };
+
+    # KIO uses kdeglobals for both Open Terminal Here and Terminal=true launchers.
+    # Start a fresh Ghostty process so Dolphin's working directory is preserved.
+    environment.etc."xdg/kdeglobals".text = ''
+      [General]
+      TerminalApplication=ghostty --gtk-single-instance=false --working-directory=inherit
+    '';
   };
 }

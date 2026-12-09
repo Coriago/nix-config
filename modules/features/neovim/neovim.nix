@@ -28,6 +28,7 @@ in {
         "application/yaml"
         "text/yaml"
         "application/x-shellscript"
+        "text/x-shellscript"
       ] (_: "nvim.desktop");
     in {
       defaultApplications = associations;
