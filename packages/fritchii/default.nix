@@ -5,11 +5,11 @@
 }:
 appimageTools.wrapType2 (finalAttrs: {
   pname = "fritchii";
-  version = "6.2";
+  version = "6.5";
 
   src = fetchurl {
     url = "https://github.com/Frizti/Fritchii/releases/download/fritchii-v${finalAttrs.version}/Fritchii-v${finalAttrs.version}-Linux-x86_64.AppImage";
-    hash = "sha256-xlA41pDRyYvWQVaMphDCnrhedsgNqSWlmUkFhJrlv+g=";
+    hash = "sha256-gEtnm3IMgrtc7ixfaKxZxfvo/8fxavN3a6HEoV0NJD0=";
   };
 
   extraInstallCommands = ''
