@@ -1,7 +1,8 @@
 {
   flake.modules.nixos.nvidia = {config, lib, ...}: let
     # Prefer a stable NVIDIA driver
-    nvidiaPackage = config.boot.kernelPackages.nvidiaPackages.stable;
+    nvidiaPackage = config.boot.kernelPackages.nvidiaPackages.latest;
+    # nvidiaPackage = config.boot.kernelPackages.nvidiaPackages.;
   in {
     # Video drivers configuration for Xorg and Wayland
     services.xserver.videoDrivers = ["nvidia"];
