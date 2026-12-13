@@ -1,0 +1,277 @@
+diff --git a/Controllers/NZXTHue2Controller/NZXTHue2Controller.cpp b/Controllers/NZXTHue2Controller/NZXTHue2Controller.cpp
+index 165385e9..09f1f4af 100644
+--- a/Controllers/NZXTHue2Controller/NZXTHue2Controller.cpp
++++ b/Controllers/NZXTHue2Controller/NZXTHue2Controller.cpp
+@@ -337,6 +337,17 @@ void NZXTHue2Controller::UpdateDeviceList()
+             num_leds_on_channel      = 24;
+         }
+ 
++        if((protocol == NZXT_HUE_2_PROTOCOL_N9) && (num_leds_on_channel == 0))
++        {
++            /*---------------------------------------------*\
++            | N9 boards report their onboard strip as its   |
++            | LED count (0x31 = 49), not an accessory ID.   |
++            | ARGB headers report nothing and are resized   |
++            | manually.                                     |
++            \*---------------------------------------------*/
++            num_leds_on_channel = channel_dev_ids[chan][0];
++        }
++
+         channel_leds[chan] = num_leds_on_channel;
+     }
+ }
+@@ -452,6 +463,31 @@ void NZXTHue2Controller::SetChannelEffect
+         SendEffect2023(channel, mode, speed, direction, num_colors, &color_data[0]);
+         break;
+ 
++    case NZXT_HUE_2_PROTOCOL_N9:
++        if(mode == HUE_2_MODE_FIXED)
++        {
++            unsigned char   buffer_data[NZXT_HUE_2_N9_MAX_LEDS * 3];
++            unsigned int    led_count   = channel_leds[channel];
++
++            if(led_count > NZXT_HUE_2_N9_MAX_LEDS)
++            {
++                led_count = NZXT_HUE_2_N9_MAX_LEDS;
++            }
++
++            for(unsigned int idx = 0; idx < led_count; idx++)
++            {
++                memcpy(&buffer_data[idx * 3], &color_data[0], 3);
++            }
++
++            SendBuffer2024Plus(channel, (unsigned char)led_count, &buffer_data[0]);
++            SendApply2024Plus(channel, 0x01, 0x00, false);
++        }
++        else
++        {
++            SendEffect2023(channel, mode, speed, direction, num_colors, &color_data[0]);
++        }
++        break;
++
+     case NZXT_HUE_2_PROTOCOL_LEGACY:
+     default:
+         SendEffect(channel, mode, speed, direction, num_colors, &color_data[0]);
+@@ -466,11 +502,12 @@ void NZXTHue2Controller::SetChannelLEDs
+     unsigned int    num_colors
+     )
+ {
+-    unsigned char color_data[120];
++    unsigned char color_data[NZXT_HUE_2_N9_MAX_LEDS * 3];
++    unsigned int  max_colors = (protocol == NZXT_HUE_2_PROTOCOL_N9) ? NZXT_HUE_2_N9_MAX_LEDS : 40;
+ 
+-    if(num_colors > 40)
++    if(num_colors > max_colors)
+     {
+-        num_colors = 40;
++        num_colors = max_colors;
+     }
+ 
+     /*-----------------------------------------------------*\
+@@ -485,7 +522,7 @@ void NZXTHue2Controller::SetChannelLEDs
+         color_data[pixel_idx + 0x02] = RGBGetBValue(color);
+     }
+ 
+-    if(protocol == NZXT_HUE_2_PROTOCOL_2024_PLUS)
++    if((protocol == NZXT_HUE_2_PROTOCOL_2024_PLUS) || (protocol == NZXT_HUE_2_PROTOCOL_N9))
+     {
+         SendDirect2024Plus(channel, (unsigned char)num_colors, &color_data[0]);
+         return;
+@@ -788,12 +825,37 @@ void NZXTHue2Controller::SendEffect2023
+     usb_buf[0x05]   = speed_data[0];
+     usb_buf[0x06]   = speed_data[1];
+ 
+-    memcpy(&usb_buf[0x07], color_data, color_count * 3);
++    if(protocol == NZXT_HUE_2_PROTOCOL_N9)
++    {
++        /*-------------------------------------------------*\
++        | N9 effect colors start at 0x08 in R B G order     |
++        \*-------------------------------------------------*/
++        if(color_count > 15)
++        {
++            color_count = 15;
++        }
++
++        for(unsigned int idx = 0; idx < color_count; idx++)
++        {
++            usb_buf[0x08 + (idx * 3)] = color_data[(idx * 3) + 1];
++            usb_buf[0x09 + (idx * 3)] = color_data[(idx * 3) + 2];
++            usb_buf[0x0A + (idx * 3)] = color_data[(idx * 3) + 0];
++        }
++
++        if(mode == HUE_2_MODE_ALTERNATING)
++        {
++            mode_size = 0x04;
++        }
++    }
++    else
++    {
++        memcpy(&usb_buf[0x07], color_data, color_count * 3);
++    }
+ 
+     usb_buf[0x37]   = dir_byte;
+     usb_buf[0x38]   = color_count;
+     usb_buf[0x39]   = mode_modifier;
+-    usb_buf[0x3A]   = (protocol == NZXT_HUE_2_PROTOCOL_2024_PLUS) ? (unsigned char)channel_leds[channel] : 0x08;
++    usb_buf[0x3A]   = ((protocol == NZXT_HUE_2_PROTOCOL_2024_PLUS) || (protocol == NZXT_HUE_2_PROTOCOL_N9)) ? (unsigned char)channel_leds[channel] : 0x08;
+     usb_buf[0x3B]   = mode_size;
+ 
+     SendPacket(usb_buf);
+diff --git a/Controllers/NZXTHue2Controller/NZXTHue2ControllerDetect.cpp b/Controllers/NZXTHue2Controller/NZXTHue2ControllerDetect.cpp
+index 90c46f4d..f8b69678 100644
+--- a/Controllers/NZXTHue2Controller/NZXTHue2ControllerDetect.cpp
++++ b/Controllers/NZXTHue2Controller/NZXTHue2ControllerDetect.cpp
+@@ -56,6 +56,7 @@ REGISTER_HID_DETECTOR("NZXT RGB & Fan Controller",          DetectNZXTHue2Contro
+ REGISTER_HID_DETECTOR("NZXT RGB & Fan Controller",          DetectNZXTHue2Controllers, NZXT_VID, NZXT_RGB_FAN_CONTROLLER7_PID);
+ REGISTER_HID_DETECTOR("NZXT RGB & Fan Controller 2024",     DetectNZXTHue2Controllers, NZXT_VID, NZXT_RGB_FAN_CONTROLLER8_PID);
+ REGISTER_HID_DETECTOR("NZXT B650E Motherboard",             DetectNZXTHue2Controllers, NZXT_VID, NZXT_RGB_FAN_CONTROLLER9_PID);
++REGISTER_HID_DETECTOR("NZXT N9 X870E Motherboard",          DetectNZXTHue2Controllers, NZXT_VID, NZXT_N9_X870E_PID);
+ REGISTER_HID_DETECTOR("NZXT Hue 2",                         DetectNZXTHue2Controllers, NZXT_VID, NZXT_HUE_2_PID);
+ REGISTER_HID_DETECTOR("NZXT Hue 2 Ambient",                 DetectNZXTHue2Controllers, NZXT_VID, NZXT_HUE_2_AMBIENT_PID);
+ REGISTER_HID_DETECTOR("NZXT Hue 2 Motherboard",             DetectNZXTHue2Controllers, NZXT_VID, NZXT_MOTHERBOARD_DEVICE_PID);
+diff --git a/Controllers/NZXTHue2Controller/NZXTHue2Devices.cpp b/Controllers/NZXTHue2Controller/NZXTHue2Devices.cpp
+index 06832afe..7eebc520 100644
+--- a/Controllers/NZXTHue2Controller/NZXTHue2Devices.cpp
++++ b/Controllers/NZXTHue2Controller/NZXTHue2Devices.cpp
+@@ -427,6 +427,23 @@ static const nzxt_hue2_device nzxt_rgb_fan_controller9_device =
+     }
+ };
+ 
++static const nzxt_hue2_device nzxt_n9_x870e_device =
++{
++    NZXT_N9_X870E_PID,
++    6,
++    0,
++    NZXT_HUE_2_PACKET_SIZE_512,
++    NZXT_HUE_2_PROTOCOL_N9,
++    {
++        &hue_2_channel_1_zone,
++        &hue_2_channel_2_zone,
++        &hue_2_channel_3_zone,
++        &hue_2_channel_4_zone,
++        &hue_2_channel_5_zone,
++        &hue_2_channel_6_zone
++    }
++};
++
+ static const nzxt_hue2_device nzxt_rgb_controller_1_device =
+ {
+     NZXT_RGB_CONTROLLER_1_PID,
+@@ -486,6 +503,7 @@ static const nzxt_hue2_device* device_list[] =
+     &nzxt_rgb_fan_controller7_device,
+     &nzxt_rgb_fan_controller8_device,
+     &nzxt_rgb_fan_controller9_device,
++    &nzxt_n9_x870e_device,
+     &nzxt_rgb_controller_1_device,
+     &nzxt_rgb_controller_2_device
+ };
+diff --git a/Controllers/NZXTHue2Controller/NZXTHue2Devices.h b/Controllers/NZXTHue2Controller/NZXTHue2Devices.h
+index 5c3b6f0d..5b3e4b2f 100644
+--- a/Controllers/NZXTHue2Controller/NZXTHue2Devices.h
++++ b/Controllers/NZXTHue2Controller/NZXTHue2Devices.h
+@@ -39,6 +39,7 @@
+ #define NZXT_RGB_FAN_CONTROLLER7_PID            0x201F
+ #define NZXT_RGB_FAN_CONTROLLER8_PID            0x2022
+ #define NZXT_RGB_FAN_CONTROLLER9_PID            0x201B
++#define NZXT_N9_X870E_PID                       0x2025
+ #define NZXT_RGB_CONTROLLER_1_PID               0x2012
+ #define NZXT_RGB_CONTROLLER_2_PID               0x2021
+ #define NZXT_SMART_DEVICE_V2_1_PID              0x200D
+@@ -51,6 +52,7 @@
+ #define NZXT_HUE_2_PACKET_SIZE_64               64
+ #define NZXT_HUE_2_PACKET_SIZE_512              512
+ #define NZXT_HUE_2_MAX_PACKET_SIZE              512
++#define NZXT_HUE_2_N9_MAX_LEDS                  160
+ 
+ /*---------------------------------------------------------*\
+ | NZXT Hue 2 protocol variants                              |
+@@ -60,6 +62,7 @@ typedef enum
+     NZXT_HUE_2_PROTOCOL_LEGACY,
+     NZXT_HUE_2_PROTOCOL_2023,
+     NZXT_HUE_2_PROTOCOL_2024_PLUS,
++    NZXT_HUE_2_PROTOCOL_N9,
+ } nzxt_hue2_protocol;
+ 
+ typedef struct
+diff --git a/Controllers/NZXTHue2Controller/RGBController_NZXTHue2.cpp b/Controllers/NZXTHue2Controller/RGBController_NZXTHue2.cpp
+index 52ee6007..eb90386e 100644
+--- a/Controllers/NZXTHue2Controller/RGBController_NZXTHue2.cpp
++++ b/Controllers/NZXTHue2Controller/RGBController_NZXTHue2.cpp
+@@ -102,6 +102,8 @@ void RGBController_NZXTHue2::SetupModes()
+         zones[zone_idx].modes.push_back(RainbowWave);
+     }
+ 
++    if(controller->GetProtocol() != NZXT_HUE_2_PROTOCOL_N9)
++    {
+     mode Marquee;
+     Marquee.name                = "Marquee";
+     Marquee.value               = HUE_2_MODE_MARQUEE;
+@@ -126,6 +128,7 @@ void RGBController_NZXTHue2::SetupModes()
+     {
+         zones[zone_idx].modes.push_back(Marquee);
+     }
++    }
+ 
+     mode CoverMarquee;
+     CoverMarquee.name           = "Cover Marquee";
+@@ -344,11 +347,31 @@ void RGBController_NZXTHue2::SetupModes()
+ void RGBController_NZXTHue2::SetupZones()
+ {
+     unsigned int device_index = controller->GetDeviceIndex();
++    bool         n9           = (controller->GetProtocol() == NZXT_HUE_2_PROTOCOL_N9);
++
++    /*-------------------------------------------------*\
++    | Reconfiguring a zone reruns this: update in place |
++    \*-------------------------------------------------*/
++    if(!zones.empty())
++    {
++        leds.clear();
++        colors.clear();
++
++        for(unsigned int zone_idx = 0; zone_idx < zones.size(); zone_idx++)
++        {
++            zones[zone_idx].segments.clear();
++
++            if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_SIZE))
++            {
++                zones[zone_idx].leds_count = controller->channel_leds[zone_idx];
++            }
++        }
++    }
+ 
+     /*-------------------------------------------------*\
+     | Set up zones                                      |
+     \*-------------------------------------------------*/
+-    for(unsigned int zone_idx = 0; zone_idx < controller->GetNumRGBChannels(); zone_idx++)
++    for(unsigned int zone_idx = (unsigned int)zones.size(); zone_idx < controller->GetNumRGBChannels(); zone_idx++)
+     {
+         zone* new_zone = new zone;
+ 
+@@ -364,9 +387,14 @@ void RGBController_NZXTHue2::SetupZones()
+ 
+         new_zone->type          = ZONE_TYPE_LINEAR;
+         new_zone->leds_min      = 0;
+-        new_zone->leds_max      = 40;
++        new_zone->leds_max      = n9 ? NZXT_HUE_2_N9_MAX_LEDS : 40;
+         new_zone->leds_count    = controller->channel_leds[zone_idx];
+ 
++        if(n9)
++        {
++            new_zone->flags     = ZONE_FLAG_MANUALLY_CONFIGURABLE_SIZE;
++        }
++
+         zones.push_back(*new_zone);
+     }
+ 
+@@ -375,6 +403,11 @@ void RGBController_NZXTHue2::SetupZones()
+     \*-------------------------------------------------*/
+     for(unsigned int zone_idx = 0; zone_idx < zones.size(); zone_idx++)
+     {
++        if(n9)
++        {
++            controller->channel_leds[zone_idx] = zones[zone_idx].leds_count;
++        }
++
+         for(unsigned int led_idx = 0; led_idx < zones[zone_idx].leds_count; led_idx++)
+         {
+             led new_led;

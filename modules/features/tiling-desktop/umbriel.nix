@@ -17,6 +17,7 @@ in {
         colorScheme = "~/.local/share/color-schemes/noctalia.colors";
         style = "Fusion";
       };
+      misc.singleClickActivate = false;
     };
   in {
     apps.myumbriel = {

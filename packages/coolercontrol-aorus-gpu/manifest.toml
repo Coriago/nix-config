@@ -1,0 +1,7 @@
+id = "aorus-gpu"
+type = "device"
+description = "GIGABYTE AORUS RTX 30 LCD Edge View and RGB"
+version = "@version@"
+executable = "@out@/bin/coolercontrol-aorus-gpu"
+args = ["--socket", "/tmp/coolercontrol-aorus-gpu.sock", "--state", "@stateDir@/state.json"]
+address = "/tmp/coolercontrol-aorus-gpu.sock"

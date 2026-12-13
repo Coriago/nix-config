@@ -1,0 +1,14 @@
+diff --git a/daemon/src/repositories/service_plugin/client.rs b/daemon/src/repositories/service_plugin/client.rs
+index ebd5281..1192542 100644
+--- a/daemon/src/repositories/service_plugin/client.rs
++++ b/daemon/src/repositories/service_plugin/client.rs
+@@ -495,7 +495,8 @@ impl DeviceServiceClient {
+                         image: mode.image,
+                         colors_min: 0,
+                         colors_max: 0,
+-                        type_: LcdModeType::None,
++                        // `None` is the UI's own "None" entry, which resets the channel.
++                        type_: LcdModeType::Custom,
+                     })
+                     .collect();
+                 let info = Some(LcdInfo {

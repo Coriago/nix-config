@@ -1,0 +1,10 @@
+diff --git a/Controllers/RetroidAYNController/RetroidAYNControllerDetect_Linux.cpp b/Controllers/RetroidAYNController/RetroidAYNControllerDetect_Linux.cpp
+index 2d746b66..9df01c2d 100644
+--- a/Controllers/RetroidAYNController/RetroidAYNControllerDetect_Linux.cpp
++++ b/Controllers/RetroidAYNController/RetroidAYNControllerDetect_Linux.cpp
+@@ -134,4 +134,4 @@ DetectedControllers DetectRetroidAYNControllers()
+ 
+ REGISTER_DETECTOR("Retroid/AYN RGB", DetectRetroidAYNControllers);
+ 
+-REGISTER_CUSTOM_UDEV_RULE(retroid_ayn_rgb, "Retroid/AYN RGB", "SUBSYSTEM==\\\"leds\\\", KERNEL==\\\"rgb:*\\\", TAG+=\\\"uaccess\\\"");
++REGISTER_CUSTOM_UDEV_RULE(retroid_ayn_rgb, "Retroid/AYN RGB", "SUBSYSTEM==\"leds\", KERNEL==\"rgb:*\", TAG+=\"uaccess\"");

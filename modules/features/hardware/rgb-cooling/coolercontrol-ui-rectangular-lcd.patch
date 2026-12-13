@@ -1,0 +1,32 @@
+diff --git a/src/views/LcdView.vue b/src/views/LcdView.vue
+index ea50e38..974494a 100644
+--- a/src/views/LcdView.vue
++++ b/src/views/LcdView.vue
+@@ -91,6 +91,7 @@ const channelLabel = ref(
+ )
+ const contextIsDirty: Ref<boolean> = ref(false)
+ let imageWidth: number = 320
++let imageHeight: number = 320
+ let imageSizeMaxBytes: number = 10_000_000
+ // The Kraken 2023 on firmware 2.x has no gif support at all, and the daemon withdraws it
+ // once it knows the firmware. Assumed until then, as it is for every other screen.
+@@ -100,6 +101,7 @@ for (const device of deviceStore.allDevices()) {
+         const channelInfo = device.info.channels.get(props.channelName)
+         if (channelInfo != null && channelInfo.lcd_info != null) {
+             imageWidth = channelInfo.lcd_info.screen_width
++            imageHeight = channelInfo.lcd_info.screen_height
+             imageSizeMaxBytes = channelInfo.lcd_info.max_image_size_bytes * 2 // we double it so that processing can reduce it further
+             gifSupported = channelInfo.lcd_info.gif_supported
+         }
+@@ -688,6 +690,11 @@ onUnmounted(clearImages)
+                                 v-if="fileDataURLs.length > 0"
+                                 :src="fileDataURLs[0]"
+                                 id="lcd-image"
++                                :style="
++                                    imageWidth === imageHeight
++                                        ? undefined
++                                        : { borderRadius: '0.5rem', objectFit: 'contain' }
++                                "
+                                 alt="LCD Image"
+                             />
+                             <svg-icon

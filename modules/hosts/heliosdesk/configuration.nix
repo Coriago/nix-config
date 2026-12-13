@@ -14,6 +14,7 @@
       local-llm
       cachyos-kernel
       gaming
+      rgb-cooling
     ];
 
     liveConfig.enable = true;
