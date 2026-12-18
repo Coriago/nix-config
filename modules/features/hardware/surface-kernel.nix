@@ -41,16 +41,6 @@
       patches
       ++ [
         {
-          # https://github.com/linux-surface/kernel/pull/179
-          name = "surface-gpu-power";
-          patch = pkgs.fetchurl {
-            name = "surface-gpu-power-04dbd2d.patch";
-            url = "https://github.com/linux-surface/kernel/commit/04dbd2d66ba06e6d5d13c2154c0cacf07d1e17d7.patch";
-            hash = "sha256-b60dip0mxveuzKg2r9PTC4uSuoQlckfXQuX4dR+huog=";
-          };
-          structuredExtraConfig.SURFACE_GPU_POWER = lib.kernel.module;
-        }
-        {
           name = "surface-7.3-config";
           patch = null;
           # Matches configs/surface-7.3.config at the pinned linux-surface revision.
@@ -92,6 +82,7 @@
               "SURFACE_3_POWER_OPREGION"
               "SURFACE_PRO3_BUTTON"
               "SURFACE_GPE"
+              "SURFACE_GPU_POWER"
               "SURFACE_BOOK1_DGPU_SWITCH"
               "HID_SURFACE"
             ] (_: lib.kernel.module)
