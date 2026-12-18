@@ -4,7 +4,7 @@
     "local-summary": {
       "description": "Optional experimental local summarizer. Use only when explicitly requested for low-consequence extraction or summarization of named files. Supply exact paths and a concrete question. Prefer direct tools for routine lookups; use the primary or explore/general for discovery, reasoning, and review. Findings need verification.",
       "mode": "subagent",
-      "model": "ollama/qwen3:8b-q4_K_M#fast",
+      "model": "ollama/qwen3.5:9b-q4_K_M#fast",
       "permissions": [
         {
           "action": "*",
@@ -26,7 +26,7 @@
     "servers": {
       "playwright": {
         "command": [
-          "/nix/store/56ghli13qpga9c296i9y9r5cny3fg0x8-playwright-mcp-0.0.80/bin/playwright-mcp",
+          "/nix/store/sgrxq0jciq1kpv8li6jp6456ib4k2nya-playwright-mcp-0.0.83/bin/playwright-mcp",
           "--headless",
           "--isolated"
         ],
@@ -49,6 +49,30 @@
   "providers": {
     "ollama": {
       "models": {
+        "qwen3.5:9b-q4_K_M": {
+          "capabilities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true
+          },
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          },
+          "name": "qwen3.5:9b-q4_K_M (heliosdesk)",
+          "variants": [
+            {
+              "body": {
+                "reasoning_effort": "none"
+              },
+              "id": "fast"
+            }
+          ]
+        },
         "qwen3:8b-q4_K_M": {
           "capabilities": {
             "input": [
