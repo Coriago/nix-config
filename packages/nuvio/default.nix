@@ -1,11 +1,11 @@
 { appimageTools, fetchurl, lib }:
 appimageTools.wrapType2 (finalAttrs: {
   pname = "nuvio";
-  version = "0.1.33-alpha";
+  version = "0.1.44-beta";
 
   src = fetchurl {
-    url = "https://github.com/NuvioMedia/NuvioDesktop/releases/download/0.1.33-alpha/Nuvio-Linux-x86_64-0.1.33-alpha.AppImage";
-    sha256 = "35fbb8d4d1060aed169f6203dba3d655ed554fd25e384aaeb7c4e4e0f75fb4e0";
+    url = "https://github.com/NuvioMedia/NuvioDesktop/releases/download/0.1.44-beta/Nuvio-Linux-x86_64-0.1.44-beta.AppImage";
+    sha256 = "42d391f08e76a0c58fa7078a5cfafe39e06e0e40030df111155eeba31a690809";
   };
 
   extraPkgs = pkgs: [ pkgs.mpv-unwrapped pkgs.webkitgtk_4_1 ];
@@ -18,7 +18,7 @@ appimageTools.wrapType2 (finalAttrs: {
   '';
 
   meta = {
-    description = "Nuvio desktop media player (alpha)";
+    description = "Nuvio desktop media player (beta)";
     homepage = "https://github.com/NuvioMedia/NuvioDesktop";
     license = lib.licenses.gpl3Only;
     platforms = [ "x86_64-linux" ];

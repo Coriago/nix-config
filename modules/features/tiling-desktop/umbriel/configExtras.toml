@@ -72,11 +72,11 @@ confine_pointer = true
 "Mod+O" = { action = "overview-toggle", repeat = false }
 
 # Workspaces
-"Mod+Q" = "workspace-switch 1"
-"Mod+W" = "workspace-switch 2"
-"Mod+E" = "workspace-switch 3"
-"Mod+R" = "workspace-switch 4"
-"Mod+T" = "workspace-switch 5"
+"Mod+Q" = "workspace-switch --index 1"
+"Mod+W" = "workspace-switch --index 2"
+"Mod+E" = "workspace-switch --index 3"
+"Mod+R" = "workspace-switch --index 4"
+"Mod+T" = "workspace-switch --index 5"
 
 # Scratchpad
 # "Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
