@@ -180,6 +180,10 @@
         }
       ];
 
+    # Load before ithc probes the trackpad: rebinding from hid-generic removes
+    # the hidraw device while systemd is starting IPTSd.
+    boot.initrd.kernelModules = lib.mkIf config.services.iptsd.enable ["hid-multitouch"];
+
     services.iptsd.enable = lib.mkDefault true;
     # Preserve both across change events; IPTSd stops when its device no longer wants it.
     services.udev.extraRules = lib.mkIf config.services.iptsd.enable ''

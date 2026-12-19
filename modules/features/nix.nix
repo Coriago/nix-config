@@ -45,7 +45,7 @@
       # Additional nix caches to fetch from
       trusted-users = ["${hostmeta.username}" "@wheel"]; # Required to allow for more caches
       substituters =
-        lib.optional (meta.binaryCache.enable && hostmeta.hostname != meta.binaryCache.host.hostname) meta.binaryCache.url
+        lib.optional (meta.binaryCache.enable && hostmeta.hostname != meta.binaryCache.host.hostname) "${meta.binaryCache.url}?priority=5"
         ++ [
           # official
           "https://cache.nixos.org?priority=10"
