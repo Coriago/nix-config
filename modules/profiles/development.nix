@@ -37,6 +37,9 @@
       # JS
       nodejs
 
+      k9s
+      kluctl
+      kubectl
 
       # inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
