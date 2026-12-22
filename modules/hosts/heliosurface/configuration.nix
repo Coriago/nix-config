@@ -16,5 +16,6 @@
       cachyos-kernel
       surface-kernel
     ];
+    liveConfig.enable = true;
   };
 }
