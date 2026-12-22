@@ -54,9 +54,9 @@ in {
         plugin_settings."helios/corne-overlay".layout_file = "${../hardware/keyboard-markstos.vil}";
         plugin_settings."mindnbytes/nix-status".nixos_configuration = "heliosdesk";
         wallpaper.default.path = pkgs.fetchurl {
-          name = "NixOS_Black.png";
-          url = "https://github.com/it-is-zane/wallpapers/blob/main/NixOS/NixOS_Black.png?raw=true";
-          hash = "sha256-zO5ggrxgCocLSfAHd8xDa4PVkIN/DElNCN2MLi6qrP8=";
+          name = "tokyo-night-forest.png";
+          url = "https://w.wallhaven.cc/full/ly/wallhaven-lyz3d2.png";
+          hash = "sha256-6d19cynu25xCQJFS+TTj1ZOVyZPe5FlYViWRT2sKqUY=";
         };
       };
       runtimePkgs = with pkgs; [

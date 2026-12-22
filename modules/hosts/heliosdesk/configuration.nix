@@ -18,5 +18,8 @@
     ];
 
     liveConfig.enable = true;
+
+    # Run and build arm64 binaries through QEMU.
+    boot.binfmt.emulatedSystems = ["aarch64-linux"];
   };
 }
